@@ -1,0 +1,25 @@
+{
+  "name": "ai-workflow-starter",
+  "version": "0.1.0",
+  "description": "Zero-dependency starter CLI that drops 3 plain markdown workflow files into any repo so AI coding sessions stay verifiable.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Amir Hossein Vahedi",
+  "bin": {
+    "ai-workflow-init": "./bin/init.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "agents-md",
+    "ai-coding",
+    "workflow",
+    "cli",
+    "templates",
+    "verification"
+  ]
+}
