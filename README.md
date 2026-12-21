@@ -13,6 +13,12 @@ When repository conventions, exact test commands, and acceptance criteria only l
 Requires Node.js 20+.
 
 ```bash
+npx ai-workflow-starter --dir /path/to/your-repo
+```
+
+Or from a local clone:
+
+```bash
 git clone https://github.com/Canoir/ai-workflow-starter.git
 cd ai-workflow-starter
 node bin/init.mjs --dir /path/to/your-repo
@@ -21,7 +27,7 @@ node bin/init.mjs --dir /path/to/your-repo
 Preview without writing files:
 
 ```bash
-node bin/init.mjs --dir /path/to/your-repo --dry-run
+npx ai-workflow-starter --dir /path/to/your-repo --dry-run
 ```
 
 Existing files are skipped automatically unless you pass `--force`.

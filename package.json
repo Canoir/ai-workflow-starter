@@ -1,18 +1,34 @@
 {
   "name": "ai-workflow-starter",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-dependency starter CLI that drops 3 plain markdown workflow files into any repo so AI coding sessions stay verifiable.",
   "type": "module",
   "license": "MIT",
-  "author": "Amir Hossein Vahedi",
+  "author": "Amir Hossein Vahedi <Amirvahedy44@gmail.com>",
   "bin": {
+    "ai-workflow-starter": "./bin/init.mjs",
     "ai-workflow-init": "./bin/init.mjs"
   },
+  "files": [
+    "bin/",
+    "src/",
+    "templates/",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "test": "node --test test/*.test.mjs"
   },
   "engines": {
     "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Canoir/ai-workflow-starter.git"
+  },
+  "homepage": "https://github.com/Canoir/ai-workflow-starter#readme",
+  "bugs": {
+    "url": "https://github.com/Canoir/ai-workflow-starter/issues"
   },
   "keywords": [
     "agents-md",
