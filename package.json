@@ -6,8 +6,8 @@
   "license": "MIT",
   "author": "Amir Hossein Vahedi <Amirvahedy44@gmail.com>",
   "bin": {
-    "ai-workflow-starter": "./bin/init.mjs",
-    "ai-workflow-init": "./bin/init.mjs"
+    "ai-workflow-starter": "bin/init.mjs",
+    "ai-workflow-init": "bin/init.mjs"
   },
   "files": [
     "bin/",
