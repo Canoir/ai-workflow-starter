@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
-import { scaffoldWorkflow } from '../src/init.mjs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { checkWorkflow, scaffoldWorkflow } from '../src/init.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CLI = path.join(ROOT, 'bin/init.mjs');
@@ -85,4 +85,67 @@ test('templates and README stay concise and free of AI slop', () => {
     .trim()
     .split('\n').length;
   assert.ok(agentsLines < 75, `templates/AGENTS.md should stay under 75 lines, got ${agentsLines}`);
+});
+
+test('checkWorkflow reports missing, partial, and complete workflow sets', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-wf-check-'));
+  try {
+    const empty = checkWorkflow({ targetDir: tmp });
+    assert.equal(empty.ok, false);
+    assert.deepEqual(empty.present, []);
+    assert.deepEqual(empty.missing, [
+      'AGENTS.md',
+      'docs/plan-template.md',
+      'docs/verification-checklist.md',
+    ]);
+
+    scaffoldWorkflow({ targetDir: tmp });
+    const full = checkWorkflow({ targetDir: tmp });
+    assert.equal(full.ok, true);
+    assert.equal(full.present.length, 3);
+    assert.deepEqual(full.missing, []);
+
+    fs.rmSync(path.join(tmp, 'docs/plan-template.md'));
+    const partial = checkWorkflow({ targetDir: tmp });
+    assert.equal(partial.ok, false);
+    assert.deepEqual(partial.missing, ['docs/plan-template.md']);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('CLI --check exits 1 when incomplete and 0 when complete', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-wf-cli-check-'));
+  try {
+    const missingRun = spawnSync(process.execPath, [CLI, '--check', '--dir', tmp], {
+      encoding: 'utf8',
+    });
+    assert.equal(missingRun.status, 1);
+    assert.match(missingRun.stdout, /missing: AGENTS\.md/);
+
+    scaffoldWorkflow({ targetDir: tmp });
+    const okRun = spawnSync(process.execPath, [CLI, '--check', '--dir', tmp], {
+      encoding: 'utf8',
+    });
+    assert.equal(okRun.status, 0);
+    assert.match(okRun.stdout, /ok: docs\/verification-checklist\.md/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('CLI --version prints semver and --dir rejects missing value', () => {
+  const pkgVersion = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')
+  ).version;
+  const verOut = execFileSync(process.execPath, [CLI, '--version'], {
+    encoding: 'utf8',
+  }).trim();
+  assert.equal(verOut, pkgVersion);
+
+  const missingDir = spawnSync(process.execPath, [CLI, '--dir'], {
+    encoding: 'utf8',
+  });
+  assert.equal(missingDir.status, 1);
+  assert.match(missingDir.stderr, /Missing path value after --dir/);
 });

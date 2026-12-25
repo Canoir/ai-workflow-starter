@@ -37,3 +37,24 @@ export function scaffoldWorkflow({ targetDir, force = false, dryRun = false }) {
 
   return { targetDir: resolvedTarget, created, skipped, dryRun };
 }
+
+export function checkWorkflow({ targetDir }) {
+  if (!targetDir || typeof targetDir !== 'string') {
+    throw new Error('targetDir must be a non-empty path string.');
+  }
+
+  const resolvedTarget = path.resolve(targetDir);
+  const present = [];
+  const missing = [];
+
+  for (const [, destRel] of FILE_MAP) {
+    const destPath = path.join(resolvedTarget, destRel);
+    if (fs.existsSync(destPath)) {
+      present.push(destRel);
+    } else {
+      missing.push(destRel);
+    }
+  }
+
+  return { targetDir: resolvedTarget, present, missing, ok: missing.length === 0 };
+}
